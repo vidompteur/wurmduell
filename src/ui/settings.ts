@@ -11,6 +11,7 @@ export const DEFAULT_SETTINGS: Settings = {
   volume: CONFIG.audio.volume,
   zoom: CONFIG.view.zoomDefault,
   showLegend: CONFIG.hud.showLegend,
+  theme: CONFIG.theme,
   lastSetup: {
     mode: CONFIG.setup.mode,
     aiLevel: CONFIG.setup.aiLevel,
@@ -32,6 +33,7 @@ export function loadSettings(): Settings {
       volume: typeof p.volume === "number" ? Math.min(1, Math.max(0, p.volume)) : DEFAULT_SETTINGS.volume,
       zoom: typeof p.zoom === "number" && Number.isFinite(p.zoom) ? Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, p.zoom)) : DEFAULT_SETTINGS.zoom,
       showLegend: typeof p.showLegend === "boolean" ? p.showLegend : DEFAULT_SETTINGS.showLegend,
+      theme: p.theme === "classic" || p.theme === "christmas" ? p.theme : DEFAULT_SETTINGS.theme,
       lastSetup: {
         mode: last?.mode === "hotseat" || last?.mode === "vsAi" ? last.mode : DEFAULT_SETTINGS.lastSetup.mode,
         aiLevel:

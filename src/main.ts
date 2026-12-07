@@ -24,6 +24,7 @@ if (!app) throw new Error("#app fehlt");
 
 const store = new LadderStore();
 const settings = loadSettings();
+document.documentElement.dataset.theme = settings.theme;
 const sound = new Sound(settings);
 const account = new Account(store);
 
@@ -69,6 +70,7 @@ function toMatch(config: MatchConfig): MatchHandle {
       sound,
       zoom: settings.zoom,
       showLegend: settings.showLegend,
+      theme: settings.theme,
       onRecorded: (result) => {
         account.onMatchFinished(result);
         logMatch(result);

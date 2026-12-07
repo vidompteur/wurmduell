@@ -126,6 +126,19 @@ export function renderSettings(root: HTMLElement, settings: Settings, sound: Sou
     saveSettings(settings);
   });
 
+  const theme = h(
+    "select",
+    { id: "set-theme", class: "input" },
+    h("option", { value: "classic", text: t("settings.theme.classic") }),
+    h("option", { value: "christmas", text: t("settings.theme.christmas") }),
+  );
+  theme.value = settings.theme;
+  theme.addEventListener("change", () => {
+    settings.theme = theme.value === "christmas" ? "christmas" : "classic";
+    document.documentElement.dataset.theme = settings.theme;
+    saveSettings(settings);
+  });
+
   root.append(
     h(
       "section",
@@ -140,6 +153,7 @@ export function renderSettings(root: HTMLElement, settings: Settings, sound: Sou
         h("span", { class: "muted small", text: t("settings.zoomHint") }),
       ),
       h("div", { class: "field check" }, legend, h("label", { htmlFor: "set-legend", text: t("settings.legend") })),
+      h("div", { class: "field" }, h("label", { htmlFor: "set-theme", text: t("settings.theme") }), theme),
       h("div", { class: "field check" }, enabled, h("label", { htmlFor: "set-sound", text: t("settings.sound") })),
       h("div", { class: "field" }, h("label", { htmlFor: "set-volume", text: t("settings.volume") }), volume, volumeValue),
       h("div", { class: "row" }, h("button", { class: "btn", type: "button", text: t("common.backToMenu"), onclick: onBack })),

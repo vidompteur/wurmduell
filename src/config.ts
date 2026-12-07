@@ -9,6 +9,8 @@
 import type { AiLevel, MatchMode } from "./types";
 
 export const CONFIG = {
+  /** Darstellung: "classic" oder "christmas" (Weihnachtsedition). */
+  theme: "christmas" as "classic" | "christmas",
   view: {
     /** Start-Ansichtsgröße in Bildschirm-Pixeln pro Welt-Pixel (Retina-bereinigt). */
     zoomDefault: 1.4,

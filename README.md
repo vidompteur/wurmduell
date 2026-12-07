@@ -70,6 +70,7 @@ Im Spiel blendet oben links eine dezente Legende diese Tasten ein.
 Unter **Einstellungen** im Hauptmenü (werden im Browser gespeichert):
 
 - **Ansichtsgröße:** Start-Zoom, 1,0× bis 3,0×. Größer heißt größere Würmer. Gilt ab dem nächsten Spiel; im Spiel zoomst du mit Mausrad oder `+` / `−`.
+- **Darstellung:** `Weihnachten` (Schnee, Winterlook) oder `Klassisch`
 - **Ton** und **Lautstärke**
 - **Steuerungs-Legende im Spiel anzeigen**
 
@@ -79,6 +80,7 @@ Alle Defaults stehen zentral in [`src/config.ts`](src/config.ts):
 
 | Bereich | Werte |
 |---|---|
+| `theme` | Darstellung (`christmas` oder `classic`, Standard: `christmas`) |
 | `view` | Standard-Zoom (`zoomDefault`, aktuell 1,4), Zoom-Min/-Max, Reglerschritt, Zoom-Faktor pro Tastendruck, maximale Pixeldichte (`maxDpr`, 1,5), automatische Qualitätsanpassung (`adaptiveQuality`) |
 | `audio` | Ton an/aus, Lautstärke |
 | `hud` | Steuerungs-Legende an/aus, Handy-Hinweis an/aus |

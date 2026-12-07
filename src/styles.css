@@ -40,6 +40,88 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* ---------- Weihnachts-Startseite (rein CSS, aktiv bei data-theme="christmas") ---------- */
+
+:root[data-theme="christmas"] {
+  --bg: #0b1a2a;
+  --bg-2: #18324a;
+  --panel: rgba(18, 36, 58, 0.9);
+  --line: rgba(190, 220, 255, 0.22);
+  --accent: #ff6f7d;
+  --accent-ink: #2a0f12;
+}
+
+:root[data-theme="christmas"] body {
+  background:
+    radial-gradient(900px 500px at 15% -10%, rgba(255, 120, 140, 0.14), transparent 60%),
+    radial-gradient(800px 500px at 100% 110%, rgba(120, 200, 255, 0.18), transparent 60%),
+    linear-gradient(180deg, #0a1a2c, #1a3a57);
+  background-attachment: fixed;
+}
+
+/* Schneefall über der Seite (zwei Ebenen, sehr leichtgewichtig) */
+:root[data-theme="christmas"] body::before,
+:root[data-theme="christmas"] body::after {
+  content: "";
+  position: fixed;
+  inset: -40px 0 0 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(2px 2px at 20px 30px, rgba(255,255,255,0.9) 50%, transparent 52%),
+    radial-gradient(2px 2px at 80px 120px, rgba(255,255,255,0.8) 50%, transparent 52%),
+    radial-gradient(1.5px 1.5px at 140px 60px, rgba(255,255,255,0.85) 50%, transparent 52%),
+    radial-gradient(2px 2px at 200px 160px, rgba(255,255,255,0.75) 50%, transparent 52%),
+    radial-gradient(1.5px 1.5px at 260px 40px, rgba(255,255,255,0.9) 50%, transparent 52%),
+    radial-gradient(2px 2px at 320px 110px, rgba(255,255,255,0.8) 50%, transparent 52%);
+  background-size: 360px 220px;
+  opacity: 0.55;
+  animation: snow-fall 18s linear infinite;
+  z-index: 0;
+}
+:root[data-theme="christmas"] body::after {
+  background-size: 420px 280px;
+  opacity: 0.35;
+  filter: blur(0.5px);
+  animation-duration: 28s;
+  animation-delay: -8s;
+}
+@keyframes snow-fall {
+  from { transform: translateY(-40px); }
+  to { transform: translateY(220px); }
+}
+
+:root[data-theme="christmas"] #app.screen {
+  position: relative;
+  z-index: 1;
+}
+
+/* Menü-Panel mit festlicher Note */
+:root[data-theme="christmas"] .panel.menu {
+  position: relative;
+  border-color: rgba(255, 210, 140, 0.28);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 120, 130, 0.15), 0 0 40px rgba(255, 160, 120, 0.08);
+}
+:root[data-theme="christmas"] .panel.menu::before {
+  content: "❄  🎄  ❄";
+  display: block;
+  font-size: 1.1rem;
+  letter-spacing: 0.5rem;
+  color: #ffe8a3;
+  margin-bottom: 6px;
+  text-shadow: 0 2px 10px rgba(255, 210, 120, 0.35);
+}
+:root[data-theme="christmas"] .panel.menu h1 {
+  color: #ffd36a;
+  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.35), 0 0 18px rgba(255, 200, 90, 0.25);
+}
+:root[data-theme="christmas"] .panel.menu .btn-primary {
+  background: #e35a66;
+  box-shadow: 0 4px 0 #a83d4a;
+}
+:root[data-theme="christmas"] .panel.menu .btn-primary:hover {
+  background: #f06a76;
+}
+
 #app.screen {
   min-height: 100%;
   display: grid;

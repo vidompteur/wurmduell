@@ -84,6 +84,8 @@ export interface Ladder {
   entries: LadderEntry[];
 }
 
+export type Theme = "classic" | "christmas";
+
 export interface Settings {
   soundEnabled: boolean;
   volume: number;
@@ -91,6 +93,8 @@ export interface Settings {
   zoom: number;
   /** Steuerungs-Legende im Spiel anzeigen. */
   showLegend: boolean;
+  /** Darstellungsthema. */
+  theme: Theme;
   lastSetup: {
     mode: MatchMode;
     aiLevel: AiLevel;

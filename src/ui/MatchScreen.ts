@@ -10,7 +10,7 @@ import { Hud } from "../render/Hud";
 import { PerfOverlay } from "./PerfOverlay";
 import { Renderer } from "../render/Renderer";
 import { generateMap } from "../terrain/MapGenerator";
-import type { InputState, MatchConfig, MatchResult } from "../types";
+import type { InputState, MatchConfig, MatchResult, Theme } from "../types";
 import { clear, confirmDialog, h } from "./dom";
 import { t } from "../i18n";
 
@@ -22,6 +22,8 @@ export interface MatchScreenOptions {
   zoom: number;
   /** Steuerungs-Legende einblenden. */
   showLegend: boolean;
+  /** Darstellungsthema. */
+  theme: Theme;
   /** Ergebnis wurde soeben in der lokalen Ladder gespeichert (auch bei Abbruch/Aufgabe). */
   onRecorded?(result: MatchResult): void;
   /** Partie regulär beendet (Ergebnis ist bereits in der Ladder gespeichert). */
@@ -42,7 +44,7 @@ export interface MatchHandle {
 export function showMatch(root: HTMLElement, opts: MatchScreenOptions): MatchHandle {
   const seed = opts.config.seed ?? randomSeed();
   const map = generateMap(seed);
-  map.terrain.attachCanvas();
+  map.terrain.attachCanvas(opts.theme);
   const rng = mulberry32(hashSeed(`${seed}:game`));
 
   const canvas = h("canvas", { class: "game-canvas" });
@@ -74,7 +76,7 @@ export function showMatch(root: HTMLElement, opts: MatchScreenOptions): MatchHan
   };
 
   const game = new Game({ ...opts.config, seed }, rng, map, onEvent);
-  renderer = new Renderer(canvas, game);
+  renderer = new Renderer(canvas, game, opts.theme);
   hud = new Hud(stage, game, { onSelectWeapon: (id) => selectWeapon(id), showLegend: opts.showLegend });
 
   const bots = game.teams.map((t) => (t.controller.kind === "ai" ? new Bot(t.controller.level, rng) : null));

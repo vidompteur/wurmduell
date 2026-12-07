@@ -9,6 +9,8 @@ import { WORLD_H, WORLD_W } from "../game/constants";
  * wird. Ein Pixel ist solide, wenn sein Alpha-Wert in der Bitmap > 0 ist; die
  * Maske wird bei jeder Änderung synchron gehalten.
  */
+export type TerrainTheme = "classic" | "christmas";
+
 export class Terrain {
   readonly width: number;
   readonly height: number;
@@ -77,7 +79,7 @@ export class Terrain {
   }
 
   /** Erzeugt die Offscreen-Bitmap aus der Maske (prozedurale Textur). */
-  attachCanvas(): void {
+  attachCanvas(theme: TerrainTheme = "classic"): void {
     if (typeof document === "undefined") return;
     const canvas = document.createElement("canvas");
     canvas.width = this.width;
@@ -85,7 +87,7 @@ export class Terrain {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     const image = ctx.createImageData(this.width, this.height);
-    paintTexture(this.mask, this.width, this.height, image.data);
+    paintTexture(this.mask, this.width, this.height, image.data, theme);
     ctx.putImageData(image, 0, 0);
     this.canvas = canvas;
     this.ctx = ctx;
@@ -114,6 +116,7 @@ function paintTexture(
   width: number,
   height: number,
   out: Uint8ClampedArray,
+  theme: TerrainTheme = "classic",
 ): void {
   for (let x = 0; x < width; x++) {
     let depth = 0;
@@ -130,20 +133,39 @@ function paintTexture(
       let b: number;
       if (depth <= 6) {
         const t = depth <= 2 ? 1 : 0.8;
-        r = (70 + n * 30) * t;
-        g = (150 + n * 50) * t;
-        b = (55 + n * 20) * t;
+        if (theme === "christmas") {
+          // Schneekappe auf den Hügeln
+          r = (235 + n * 20) * t;
+          g = (242 + n * 13) * t;
+          b = (255 - n * 10) * t;
+        } else {
+          r = (70 + n * 30) * t;
+          g = (150 + n * 50) * t;
+          b = (55 + n * 20) * t;
+        }
       } else if (depth <= 46) {
         const f = 1 - (depth - 6) / 80;
-        r = (140 + n * 30) * f;
-        g = (92 + n * 22) * f;
-        b = (58 + n * 16) * f;
+        if (theme === "christmas") {
+          r = (125 + n * 28) * f;
+          g = (95 + n * 20) * f;
+          b = (70 + n * 16) * f;
+        } else {
+          r = (140 + n * 30) * f;
+          g = (92 + n * 22) * f;
+          b = (58 + n * 16) * f;
+        }
       } else {
         const shade = 1 - Math.min(0.5, (y / height) * 0.5);
         const spot = n > 0.93 ? 1.3 : 1;
-        r = (96 + n * 22) * shade * spot;
-        g = (84 + n * 20) * shade * spot;
-        b = (86 + n * 22) * shade * spot;
+        if (theme === "christmas") {
+          r = (105 + n * 20) * shade * spot;
+          g = (110 + n * 18) * shade * spot;
+          b = (130 + n * 24) * shade * spot;
+        } else {
+          r = (96 + n * 22) * shade * spot;
+          g = (84 + n * 20) * shade * spot;
+          b = (86 + n * 22) * shade * spot;
+        }
       }
       const o = i * 4;
       out[o] = r;

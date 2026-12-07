@@ -5,6 +5,7 @@ import type { Game } from "../game/Game";
 import type { GameEvent } from "../game/GameState";
 import type { Projectile } from "../entities/Projectile";
 import type { Worm } from "../entities/Worm";
+import type { Theme } from "../types";
 import { Camera } from "./Camera";
 import { QualityMonitor } from "./quality";
 
@@ -47,6 +48,15 @@ interface FloatText {
   color: string;
 }
 
+interface Snowflake {
+  x: number;
+  y: number;
+  vy: number;
+  vx: number;
+  r: number;
+  phase: number;
+}
+
 /** Zeichnet Welt, Würmer, Geschosse und Effekte. Verändert nie den Spielzustand. */
 export class Renderer {
   readonly camera = new Camera();
@@ -63,10 +73,12 @@ export class Renderer {
   private dprCap: number = CONFIG.view.maxDpr;
   private readonly quality = new QualityMonitor();
   private fixedDpr = false;
+  private readonly snow: Snowflake[] = [];
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
     private readonly game: Game,
+    private readonly theme: Theme = "classic",
   ) {
     const ctx = canvas.getContext("2d");
     if (!ctx) throw new Error(t("match.error.canvas"));
@@ -76,6 +88,21 @@ export class Renderer {
     if (forced >= 0.5 && forced <= 3) {
       this.dprCap = forced;
       this.fixedDpr = true;
+    }
+    if (theme === "christmas") this.initSnow();
+  }
+
+  private initSnow(): void {
+    // Deterministische, leichte Schneeverteilung über die Welt.
+    for (let i = 0; i < 140; i++) {
+      this.snow.push({
+        x: (i * 137) % WORLD_W,
+        y: (i * 89) % (WATER_Y - 80),
+        vy: 12 + (i % 7) * 4,
+        vx: -6 + (i % 5) * 3,
+        r: 1.2 + (i % 4) * 0.7,
+        phase: i * 0.7,
+      });
     }
   }
 
@@ -200,6 +227,19 @@ export class Renderer {
     for (const t of this.texts) t.age += dt;
     this.texts = this.texts.filter((t) => t.age < 1.3);
     this.shake = Math.max(0, this.shake - dt * 30);
+
+    if (this.theme === "christmas") {
+      for (const s of this.snow) {
+        s.y += s.vy * dt;
+        s.x += s.vx * dt + Math.sin(this.time * 0.8 + s.phase) * 8 * dt;
+        if (s.y > WATER_Y - 10) {
+          s.y = -20;
+          s.x = (s.x + 237) % WORLD_W;
+        }
+        if (s.x < -20) s.x += WORLD_W;
+        if (s.x > WORLD_W + 20) s.x -= WORLD_W;
+      }
+    }
   }
 
   /** Wohin die Kamera schauen soll. */
@@ -262,6 +302,7 @@ export class Renderer {
     for (const p of this.game.projectiles) this.drawProjectile(p);
     this.drawEffects();
     this.drawWaterFront();
+    this.drawSnow();
     this.drawLabels();
     this.drawAim();
     ctx.restore();
@@ -288,20 +329,35 @@ export class Renderer {
   }
 
   private paintSky(ctx: CanvasRenderingContext2D, w: number, h: number, px: number, par: [number, number]): void {
+    const christmas = this.theme === "christmas";
     const g = ctx.createLinearGradient(0, 0, 0, h);
-    g.addColorStop(0, "#2b5fa8");
-    g.addColorStop(0.55, "#7fb8e6");
-    g.addColorStop(1, "#f3d9b1");
+    if (christmas) {
+      g.addColorStop(0, "#10264a");
+      g.addColorStop(0.55, "#4f7ea8");
+      g.addColorStop(1, "#d7e8f6");
+    } else {
+      g.addColorStop(0, "#2b5fa8");
+      g.addColorStop(0.55, "#7fb8e6");
+      g.addColorStop(1, "#f3d9b1");
+    }
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, w, h);
 
-    // Sonne und ferne Hügel mit leichter Parallaxe
-    ctx.fillStyle = "rgba(255,244,200,0.9)";
+    // Sonne/Mond und ferne Hügel mit leichter Parallaxe
+    ctx.fillStyle = christmas ? "rgba(255,250,225,0.92)" : "rgba(255,244,200,0.9)";
     ctx.beginPath();
     ctx.arc(w * 0.78 + px, h * 0.2, Math.max(24, Math.min(w, h) * 0.07), 0, Math.PI * 2);
     ctx.fill();
+    if (christmas) {
+      ctx.fillStyle = "rgba(255,255,255,0.12)";
+      ctx.beginPath();
+      ctx.arc(w * 0.78 + px, h * 0.2, Math.max(24, Math.min(w, h) * 0.07) * 1.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
     for (let layer = 0; layer < 2; layer++) {
-      ctx.fillStyle = layer === 0 ? "rgba(70,110,150,0.35)" : "rgba(50,90,110,0.45)";
+      ctx.fillStyle = christmas
+        ? (layer === 0 ? "rgba(140,170,200,0.35)" : "rgba(110,145,175,0.5)")
+        : (layer === 0 ? "rgba(70,110,150,0.35)" : "rgba(50,90,110,0.45)");
       ctx.beginPath();
       ctx.moveTo(0, h);
       for (let x = 0; x <= w; x += 24) {
@@ -311,6 +367,13 @@ export class Renderer {
       ctx.lineTo(w, h);
       ctx.closePath();
       ctx.fill();
+    }
+    if (christmas) {
+      const mist = ctx.createLinearGradient(0, h * 0.6, 0, h);
+      mist.addColorStop(0, "rgba(255,255,255,0)");
+      mist.addColorStop(1, "rgba(235,245,255,0.18)");
+      ctx.fillStyle = mist;
+      ctx.fillRect(0, 0, w, h);
     }
   }
 
@@ -341,11 +404,16 @@ export class Renderer {
     ctx.lineTo(x1, WORLD_H + 1500);
     ctx.closePath();
     const g = ctx.createLinearGradient(0, WATER_Y - 10, 0, WATER_Y + 160);
-    g.addColorStop(0, "rgba(90,170,235,0.62)");
-    g.addColorStop(1, "rgba(18,56,120,0.82)");
+    if (this.theme === "christmas") {
+      g.addColorStop(0, "rgba(120,190,235,0.58)");
+      g.addColorStop(1, "rgba(30,75,130,0.85)");
+    } else {
+      g.addColorStop(0, "rgba(90,170,235,0.62)");
+      g.addColorStop(1, "rgba(18,56,120,0.82)");
+    }
     ctx.fillStyle = g;
     ctx.fill();
-    ctx.strokeStyle = "rgba(220,245,255,0.7)";
+    ctx.strokeStyle = this.theme === "christmas" ? "rgba(235,248,255,0.85)" : "rgba(220,245,255,0.7)";
     ctx.lineWidth = 2;
     ctx.beginPath();
     for (let x = x0; x <= x1; x += 16) {
@@ -398,9 +466,39 @@ export class Renderer {
     ctx.beginPath();
     ctx.arc(3.8, 3.2, 2, 0.1, Math.PI - 0.1);
     ctx.stroke();
+
+    if (this.theme === "christmas") this.drawSantaHat();
     ctx.restore();
 
     if (active) this.drawHeldWeapon(w, cx, cy);
+  }
+
+  private drawSantaHat(): void {
+    const { ctx } = this;
+    // Mütze sitzt leicht schräg auf dem Wurmkopf (lokale Koordinaten, Blick nach rechts).
+    ctx.save();
+    ctx.translate(-1, -8);
+    ctx.rotate(-0.18);
+    ctx.fillStyle = "#d83a3a";
+    ctx.beginPath();
+    ctx.moveTo(-6, 2);
+    ctx.lineTo(6, 2);
+    ctx.lineTo(1.5, -9);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = "#9f1f2a";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    // weißer Rand
+    ctx.fillStyle = "#f6f7fb";
+    ctx.beginPath();
+    ctx.roundRect(-7, 1, 14, 3.5, 2);
+    ctx.fill();
+    // Bommel
+    ctx.beginPath();
+    ctx.arc(1.8, -9.2, 2.1, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
   }
 
   private drawHeldWeapon(w: Worm, cx: number, cy: number): void {
@@ -558,6 +656,23 @@ export class Renderer {
       ctx.moveTo(t.x1, t.y1);
       ctx.lineTo(t.x2, t.y2);
       ctx.stroke();
+    }
+  }
+
+  private drawSnow(): void {
+    if (this.theme !== "christmas" || this.snow.length === 0) return;
+    const { ctx } = this;
+    const [x0, x1] = this.visibleX();
+    ctx.fillStyle = "rgba(255,255,255,0.85)";
+    for (const s of this.snow) {
+      // Nur Flocken im sichtbaren Bereich (mit kleinem Rand) zeichnen.
+      let x = s.x;
+      if (x < x0 - 20) x += WORLD_W;
+      if (x > x1 + 20) x -= WORLD_W;
+      if (x < x0 - 20 || x > x1 + 20) continue;
+      ctx.beginPath();
+      ctx.arc(x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fill();
     }
   }
 
